@@ -35,7 +35,7 @@ header img{width:56px;height:56px;object-fit:contain;border-radius:50%}header .b
 <span class="chip">Home visit · Sleman &amp; Yogyakarta</span>
 <h1>Cat Sitter Jogja: kamu pergi, anabul tetap di rumah</h1>
 <p>Sitter datang ke rumahmu untuk memberi makan dan minum, membersihkan litter box, dan mengajak kucing main. Kamu dapat update foto dan video lewat WhatsApp.</p>
-<div class="row"><a class="btn" data-wa href="https://wa.me/6285155330195" target="_blank" rel="noopener">Booking lewat WhatsApp</a><a class="btn alt" href="#harga">Lihat harga</a></div>
+<div class="row"><a class="btn" data-wa href="https://wa.me/6285155330195" target="_blank" rel="noopener">Chat WhatsApp</a><a class="btn alt" href="#booking">Hitung biaya &amp; booking</a></div>
 <p style="margin-top:16px;color:var(--mut);font-size:.95rem">Mau pergi libur akhir tahun? Chat dulu untuk cek jadwal.</p>
 </div></section>
 
@@ -49,7 +49,7 @@ header img{width:56px;height:56px;object-fit:contain;border-radius:50%}header .b
 
 <style>
 table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px dashed #e5d2a8}td+td{text-align:right;font-family:J;white-space:nowrap}
-.calc label{display:block;margin:0 0 10px;font-size:.95rem}.calc input,.calc select{display:block;width:100%;font:inherit;padding:10px 12px;border:1px solid #dcc595;border-radius:10px;background:#fff;color:var(--ink)}
+.calc label{display:block;margin:0 0 10px;font-size:.95rem}.calc button{cursor:pointer;margin-top:6px;font-size:1rem}.calc input,.calc select{display:block;width:100%;font:inherit;padding:10px 12px;border:1px solid #dcc595;border-radius:10px;background:#fff;color:var(--ink)}
 .tot{font:2rem J,sans-serif;margin:8px 0}
 </style>
 <section id="harga"><div class="w"><h2>Harga</h2><div class="grid">
@@ -58,14 +58,27 @@ table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px das
 <p>2x visit diskon 10%, 3x visit diskon 15%.</p></div>
 <div class="card"><h3>Transport</h3><table>
 <tr><td>1–5 km</td><td>Gratis</td></tr><tr><td>6–10 km</td><td>Rp10.000</td></tr><tr><td>Di atas 10 km</td><td>+Rp5.000/km</td></tr></table></div>
-<div class="card calc"><h3>Hitung perkiraan</h3>
-<label>Jumlah kucing<input id="k" type="number" min="1" max="50" value="2"></label>
-<label>Visit per hari<select id="v"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select></label>
-<label>Berapa hari<input id="h" type="number" min="1" max="60" value="3"></label>
-<div class="tot" id="t" aria-live="polite">Rp150.000</div>
-<p style="font-size:.85rem;color:var(--mut)">Perkiraan jasa, belum termasuk transport. Harga akhir dikonfirmasi admin.</p>
-<a class="btn" id="kirim" href="https://wa.me/6285155330195" target="_blank" rel="noopener">Kirim ke WhatsApp</a></div>
 </div></div></section>
+
+
+
+<section id="booking"><div class="w"><h2>Form booking</h2>
+<form id="f" class="card calc">
+<div class="grid">
+<label>Nama<input name="nama" required autocomplete="name"></label>
+<label>Alamat (kecamatan dan patokan)<input name="alamat" required></label>
+<label>Jarak dari Moyudan, Sleman (km, boleh kira-kira)<input name="km" type="number" min="0" max="100" required></label>
+<label>Jumlah kucing<input name="k" type="number" min="1" max="50" value="2" required></label>
+<label>Visit per hari<select name="v"><option value="1">1x</option><option value="2">2x (diskon 10%)</option><option value="3">3x (diskon 15%)</option></select></label>
+<label>Tanggal mulai<input name="tgl" type="date" required></label>
+<label>Berapa hari<input name="h" type="number" min="1" max="60" value="3" required></label>
+<label>Catatan (obat, kebiasaan kucing)<input name="cat"></label>
+</div>
+<button class="btn" type="submit">Lihat rincian biaya</button>
+<div id="rinci" aria-live="polite" hidden><h3 style="margin-top:20px">Rincian biaya</h3><table id="tb"></table>
+<p style="font-size:.85rem;color:var(--mut)">Perkiraan. Cara hitung transport dan harga akhir dikonfirmasi admin. Booking berlaku setelah admin membalas.</p>
+<a class="btn" id="kirim" target="_blank" rel="noopener">Booking via WhatsApp</a></div>
+</form></div></section>
 
 <style>ol li,ul li{margin-bottom:8px}details{background:var(--card);border:1px solid #f0e0bd;border-radius:14px;padding:14px 18px;margin-bottom:10px}summary{font-family:J;cursor:pointer}</style>
 <section><div class="w"><h2>Sebelum booking</h2><div class="card"><ul>
@@ -91,11 +104,21 @@ table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px das
 const W='https://wa.me/6285155330195?text=';
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=W+encodeURIComponent('Halo Petduli, mau tanya jadwal cat sitter.'));
 function tarif(k){return k<=2?50000:k<=4?70000:k<=6?90000:k<=10?120000:120000+(k-10)*10000}
-function hitung(){const k=Math.max(1,+document.getElementById('k').value||1),v=+document.getElementById('v').value,h=Math.max(1,+document.getElementById('h').value||1);
-const total=tarif(k)*v*h*[0,1,.9,.85][v],r='Rp'+Math.round(total).toLocaleString('id-ID');
-document.getElementById('t').textContent=r;
-document.getElementById('kirim').href=W+encodeURIComponent(`Halo Petduli, mau booking: ${k} kucing, ${v}x visit per hari, ${h} hari. Perkiraan jasa ${r} (belum transport).`);}
-['k','v','h'].forEach(i=>document.getElementById(i).addEventListener('input',hitung));hitung();
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+function transport(km){return km<=5?0:km<=10?10000:10000+Math.ceil(km-10)*5000}
+function rincian(k,v,h,km){const sub=tarif(k)*v*h,jasa=tarif(k)*v*h*[0,1,.9,.85][v];return{sub,diskon:sub-jasa,jasa,transport:transport(km)}}
+console.assert(rincian(12,2,3,5).jasa===756000&&transport(10)===10000&&transport(12)===20000,'hitungan salah');
+const f=document.getElementById('f'),rinci=document.getElementById('rinci');
+f.addEventListener('input',()=>rinci.hidden=true);
+f.addEventListener('submit',e=>{e.preventDefault();
+const d=Object.fromEntries(new FormData(f)),k=+d.k,v=+d.v,h=+d.h,x=rincian(k,v,h,+d.km);
+const baris=[[`Jasa: ${k} kucing, ${rp(tarif(k))} x ${v} visit x ${h} hari`,rp(x.sub)]];
+if(x.diskon)baris.push(['Diskon',rp(-x.diskon).replace('Rp-','-Rp')]);
+baris.push(['Total jasa',rp(x.jasa)],[`Transport (${d.km} km)`,x.transport?rp(x.transport):'Gratis']);
+document.getElementById('tb').replaceChildren(...baris.map(b=>{const tr=document.createElement('tr');b.forEach(t=>tr.insertCell().textContent=t);return tr}));
+document.getElementById('kirim').href=W+encodeURIComponent(['Halo Petduli, saya mau booking.',`Nama: ${d.nama}`,`Alamat: ${d.alamat} (${d.km} km)`,`Kucing: ${k}`,`Visit: ${v}x per hari, ${h} hari, mulai ${d.tgl.split('-').reverse().join('/')}`,`Catatan: ${d.cat||'-'}`,'',...baris.map(b=>b.join(': '))].join('\n'));
+rinci.hidden=false;});
+f.tgl.min=new Date().toLocaleDateString('en-CA');
 </script>
 </body>
 </html>
